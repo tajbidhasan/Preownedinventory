@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Used Inventory | New Rochelle</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --accent: #111827;
+      --accent-soft: #e5e7eb;
+      --text-main: #111827;
+      --text-sub: #6b7280;
+      --highlight: #e5f2ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    h1 {
+      text-align: center;
+      margin: 0 0 6px 0;
+      font-size: 1.7rem;
+    }
+
+    .sub {
+      text-align: center;
+      margin-bottom: 18px;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+    }
+
+    /* PASSWORD BOX */
+
+    .password-box {
+      max-width: 360px;
+      margin: 80px auto;
+      background: var(--card-bg);
+      padding: 20px 18px 22px;
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.18);
+      text-align: center;
+    }
+
+    .password-box h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.3rem;
+    }
+
+    .password-box p {
+      margin: 0 0 12px 0;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    .password-box input {
+      width: 100%;
+      padding: 9px 10px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .password-box input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+
+    .password-box button {
+      margin-top: 14px;
+      padding: 9px 20px;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      width: 100%;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+    }
+
+    .password-box button:hover {
+      background: #020617;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .password-box button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* MAIN LAYOUT */
+
+    #main-content {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-bar {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 8px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      border: 1px solid var(--accent-soft);
+    }
+
+    .search-bar label {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .search-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 0.9rem;
+      padding: 6px 4px;
+      background: transparent;
+    }
+
+    .search-bar input::placeholder {
+      color: #9ca3af;
+    }
+
+    .right-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .options-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      font-size: 0.75rem;
+      color: #374151;
+    }
+
+    .lot-input-container {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #f9fafb;
+      border-radius: 999px;
+      padding: 4px 8px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .lot-input-container label {
+      font-size: 0.75rem;
+      color: #4b5563;
+      white-space: nowrap;
+    }
+
+    .lot-input-container input {
+      width: 90px;
+      border: none;
+      outline: none;
+      font-size: 0.8rem;
+      background: transparent;
+    }
+
+    .logout-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #374151;
+      transition: background 0.1s, box-shadow 0.1s, transform 0.1s;
+    }
+
+    .logout-btn:hover {
+      background: #f3f4f6;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .table-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+
+    .table-container {
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 820px;
+    }
+
+    thead {
+      background: var(--accent);
+      color: white;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 0.85rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+
+    tbody tr:hover {
+      background: var(--highlight);
+    }
+
+    .price {
+      font-weight: 600;
+    }
+
+    .lot-price {
+      font-weight: 500;
+      color: #2563eb;
+    }
+
+    .vin, .stock {
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.8rem;
+    }
+
+    .status {
+      text-align: center;
+      padding: 10px 12px 12px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .status.error {
+      color: #b91c1c;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-bar {
+        border-radius: 8px;
+      }
+
+      .right-controls {
+        justify-content: space-between;
+      }
+
+      .password-box {
+        margin: 60px auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      .password-box {
+        margin: 40px auto;
+        padding: 16px 14px 18px;
+      }
+
+      table {
+        min-width: 720px;
+      }
+
+      th, td {
+        padding: 7px 8px;
+        font-size: 0.78rem;
+      }
+
+      .table-card {
+        border-radius: 8px;
+      }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+
+  <!-- PASSWORD SCREEN -->
+  <div id="password-screen" class="password-box">
+    <h2>Enter Inventory Access</h2>
+    <p>Private used inventory for New Rochelle.</p>
+    <input type="password" id="pass" placeholder="Password" />
+    <button onclick="checkPass()">Enter</button>
+    <div id="pass-error" style="color:#dc2626; margin-top:10px; font-size:0.8rem;"></div>
+  </div>
+
+  <!-- MAIN INVENTORY (hidden at first) -->
+  <div id="main-content" class="hidden">
+    <h1>Used Inventory</h1>
+    <div class="sub">
+      New Rochelle · Static inventory table generated from <code>inventory.csv</code>
+    </div>
+
+    <div class="top-bar">
+      <div class="search-bar">
+        <label for="search">Search:</label>
+        <input type="text" id="search" placeholder="Model, stock #, VIN…" />
+      </div>
+
+      <div class="right-controls">
+        <div class="options-bar">
+          <span class="pill">Internet Price</span>
+          <span class="pill">Lot Price</span>
+
+          <!-- 🔹 One Lot Price input -->
+          <div class="lot-input-container">
+            <label for="lot-default">Default Lot:</label>
+            <input type="number" id="lot-default" placeholder="e.g. 29995" />
+          </div>
+        </div>
+
+        <!-- 🔹 Logout button -->
+        <button id="logout-btn" class="logout-btn">Log out</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Make</th>
+              <th>Model</th>
+              <th>Stock #</th>
+              <th>VIN</th>
+              <th>Internet Price</th>
+              <th>Lot Price</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-body"></tbody>
+        </table>
+      </div>
+      <div id="status" class="status">Loading inventory from CSV…</div>
+    </div>
+  </div>
+
+  <script>
+  const PASS_PASSWORD = "fuckem";
+
+  let allRows = [];
+  let currentFilter = "";
+
+  function checkPass() {
+    const pass = document.getElementById("pass").value.trim();
+    if (pass === PASS_PASSWORD) {
+      document.getElementById("password-screen").classList.add("hidden");
+      document.getElementById("main-content").classList.remove("hidden");
+      loadCSV();
+    } else {
+      document.getElementById("pass-error").innerText = "Incorrect password. Try again.";
+    }
+  }
+
+  // Logout
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    document.getElementById("main-content").classList.add("hidden");
+    document.getElementById("password-screen").classList.remove("hidden");
+    document.getElementById("pass").value = "";
+    document.getElementById("pass-error").innerText = "";
+    currentFilter = "";
+  });
+
+  function loadCSV() {
+    Papa.parse("inventory.csv", {
+      download: true,
+      header: true,
+      skipEmptyLines: true,
+      complete: function(results) {
+        allRows = results.data;
+        applyFilterAndRender();
+        document.getElementById("status").innerText =
+          `Loaded ${allRows.length} vehicles.`;
+      },
+      error: function() {
+        const statusEl = document.getElementById("status");
+        statusEl.innerText =
+          "Error loading CSV. Make sure inventory.csv is in the same folder.";
+        statusEl.classList.add("error");
+      }
+    });
+  }
+
+  function formatPrice(value) {
+    if (value === undefined || value === null) return "";
+    const raw = String(value).trim();
+    if (!raw || Number(raw) === 0) return "Call for price";
+
+    const numeric = Number(raw.replace(/[^0-9.-]/g, ""));
+    return "$" + numeric.toLocaleString("en-US", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    });
+  }
+
+  // Load saved lot price from browser storage
+  function getSavedLot(stock) {
+    return localStorage.getItem("lot_" + stock);
+  }
+
+  // Save lot price
+  function saveLot(stock, price) {
+    if (!price) {
+      localStorage.removeItem("lot_" + stock);
+    } else {
+      localStorage.setItem("lot_" + stock, price);
+    }
+  }
+
+  function renderRows(rows) {
+    const tbody = document.getElementById("inventory-body");
+    tbody.innerHTML = "";
+
+    rows.forEach(row => {
+      const year = row["Year"] || "";
+      const make = row["Make"] || "";
+      const model = row["Model"] || "";
+      const stock = row["Stock #"] || row["Stock"] || "";
+      const vin = row["VIN"] || "";
+
+      const internetPriceRaw = row["Internet Price"] || row["Price"] || "";
+      const internetPrice = formatPrice(internetPriceRaw);
+
+      const csvLotRaw = row["Lot Price"] || row["LotPrice"] || "";
+      const savedLotRaw = getSavedLot(stock);
+      
+      const lotValueRaw = savedLotRaw || csvLotRaw;
+      const lotPriceFormatted = lotValueRaw ? formatPrice(lotValueRaw) : "";
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${year}</td>
+        <td>${make}</td>
+        <td>${model}</td>
+        <td class="stock">${stock}</td>
+        <td class="vin">${vin}</td>
+        <td class="price">${internetPrice}</td>
+
+        <td>
+          <input 
+            type="number"
+            id="lot_${stock}"
+            value="${lotValueRaw}"
+            placeholder="Lot price"
+            style="width:90px; padding:4px; font-size:0.8rem;"
+          />
+          <button 
+            onclick="saveLot('${stock}', document.getElementById('lot_${stock}').value)"
+            style="padding:3px 8px; margin-left:4px; font-size:0.75rem;"
+          >
+            Save
+          </button>
+          <div style="font-size:0.75rem; color:#2563eb; margin-top:2px;">
+            ${lotPriceFormatted}
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function applyFilterAndRender() {
+    const q = currentFilter.toLowerCase().trim();
+    let rowsToShow = allRows;
+
+    if (q) {
+      rowsToShow = allRows.filter(row => {
+        const haystack = (
+          (row["Model"] || "") +
+          " " +
+          (row["Make"] || "") +
+          " " +
+          (row["Stock #"] || row["Stock"] || "") +
+          " " +
+          (row["VIN"] || "")
+        ).toLowerCase();
+        return haystack.includes(q);
+      });
+
+      document.getElementById("status").innerText =
+        `Showing ${rowsToShow.length} of ${allRows.length} vehicles.`;
+    } else {
+      document.getElementById("status").innerText =
+        `Loaded ${allRows.length} vehicles.`;
+    }
+
+    renderRows(rowsToShow);
+  }
+
+  // Search
+  document.getElementById("search").addEventListener("input", () => {
+    currentFilter = document.getElementById("search").value || "";
+    applyFilterAndRender();
+  });
+</script>
+
+
+</body>
+</html>
